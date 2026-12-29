@@ -1,0 +1,2055 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<title>헤드스파 2인 진행보드</title>
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="헤드스파">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F1F3F6;
+    --fill-strong: #E6E9EF;
+    --text: #111214;
+    --quiet: #636972;
+    --faint: #969CA6;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --p1: #1E63B8;
+    --p1-soft: rgb(30 99 184 / .11);
+    --p2: #9B3F8E;
+    --p2-soft: rgb(155 63 142 / .11);
+    --green: #16794F;
+    --green-soft: rgb(22 121 79 / .12);
+    --amber: #A15C07;
+    --amber-soft: rgb(161 92 7 / .13);
+    --red: #C02B2B;
+    --red-soft: rgb(192 43 43 / .12);
+    --radius-card: 20px;
+    --radius-el: 12px;
+    --shadow-sheet: 0 8px 28px rgb(0 0 0 / .16);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .07);
+      --fill-strong: rgb(255 255 255 / .12);
+      --text: #F4F5F7;
+      --quiet: #B0B5C0;
+      --faint: #787E8A;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --p1: #6CA8F8;
+      --p1-soft: rgb(108 168 248 / .18);
+      --p2: #E48AD5;
+      --p2-soft: rgb(228 138 213 / .18);
+      --green: #58C891;
+      --green-soft: rgb(88 200 145 / .18);
+      --amber: #F1B353;
+      --amber-soft: rgb(241 179 83 / .18);
+      --red: #F07373;
+      --red-soft: rgb(240 115 115 / .18);
+      --shadow-sheet: 0 12px 36px rgb(0 0 0 / .5);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    padding: max(14px, env(safe-area-inset-top)) 14px max(28px, env(safe-area-inset-bottom));
+  }
+
+  button, input {
+    font: inherit;
+    color: inherit;
+    border: 0;
+    background: none;
+    padding: 0;
+  }
+  button {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button:focus-visible, input:focus-visible {
+    outline: 2px solid var(--key);
+    outline-offset: 2px;
+  }
+
+  .glyph {
+    width: 18px;
+    height: 18px;
+    display: inline-block;
+    flex: 0 0 auto;
+    vertical-align: middle;
+  }
+
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 2px 2px 0;
+  }
+  .title-group { min-width: 0; }
+  .app-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  .app-sub {
+    margin: 3px 0 0;
+    font-size: 13px;
+    color: var(--quiet);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .icon-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  /* Course & Me Switcher row */
+  .controls-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .seg {
+    display: inline-flex;
+    background: var(--fill-strong);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .seg button {
+    min-height: 38px;
+    padding: 0 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--quiet);
+    white-space: nowrap;
+  }
+  .seg button[aria-pressed="true"] {
+    background: var(--card);
+    color: var(--text);
+  }
+  .seg.me-seg button[aria-pressed="true"][data-me="p1"] {
+    background: var(--p1);
+    color: #FFFFFF;
+  }
+  .seg.me-seg button[aria-pressed="true"][data-me="p2"] {
+    background: var(--p2);
+    color: #FFFFFF;
+  }
+
+  /* Grid layout for wide screens */
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  @media (min-width: 780px) {
+    .layout {
+      grid-template-columns: 1fr 1.08fr;
+      align-items: start;
+      gap: 14px;
+    }
+  }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 16px;
+  }
+
+  /* Main Hero Timer Card with backdrop */
+  .timer-card {
+    background: #14181F url(_platform/backdrops/e4.jpg) center / cover;
+    color: #FFFFFF;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .timer-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .timer-digits {
+    font-size: 42px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+  .timer-meta {
+    margin-top: 6px;
+    font-size: 13px;
+    color: rgb(255 255 255 / .78);
+    line-height: 1.35;
+  }
+  .state-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 28px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / .14);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .state-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / .6);
+  }
+  .state-dot.live { background: #5BE39F; }
+  .state-dot.paused { background: #F6C453; }
+  .wake-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 24px;
+    padding: 0 8px;
+    margin-top: 4px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / .12);
+    color: #E5E7EB;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .wake-chip[data-state="wl"],
+  .wake-chip[data-state="both"] {
+    background: rgb(22 163 74 / .24);
+    color: #86EFAC;
+  }
+  .wake-chip[data-state="video"] {
+    background: rgb(217 119 6 / .24);
+    color: #FCD34D;
+  }
+  .wake-chip[data-state="off"] {
+    background: rgb(220 38 38 / .24);
+    color: #FCA5A5;
+  }
+  .nosleep-video {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    width: 1px;
+    height: 1px;
+    opacity: 0.001;
+    pointer-events: none;
+  }
+  .sync-badge {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--quiet);
+    margin-left: 4px;
+    white-space: nowrap;
+  }
+  .sync-badge.ok { color: #5BE39F; }
+  .sync-badge.err { color: #F07373; }
+
+  .bar-track {
+    height: 6px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / .22);
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: #FFFFFF;
+  }
+
+  .sync-line {
+    font-size: 13px;
+    color: rgb(255 255 255 / .86);
+    line-height: 1.35;
+  }
+
+  .timer-adjust {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 4px;
+    border-radius: var(--radius-el);
+    background: rgb(255 255 255 / .12);
+  }
+  .timer-adjust button {
+    min-height: 38px;
+    min-width: 44px;
+    padding: 0 8px;
+    border-radius: 9px;
+    background: rgb(255 255 255 / .14);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 700;
+    flex: 1;
+  }
+  .timer-adjust .target-readout {
+    min-width: 56px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: #FFFFFF;
+    padding: 0 4px;
+    flex: 0 0 auto;
+  }
+  .timer-actions {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+  .btn-hero {
+    min-height: 48px;
+    border-radius: var(--radius-el);
+    background: #FFFFFF;
+    color: #111214;
+    font-size: 15px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+  .btn-hero-sub {
+    min-height: 48px;
+    padding: 0 14px;
+    border-radius: var(--radius-el);
+    background: rgb(255 255 255 / .14);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .reset-confirm {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: var(--radius-el);
+    background: rgb(0 0 0 / .36);
+    font-size: 13px;
+  }
+  .reset-confirm .actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .reset-confirm button {
+    min-height: 36px;
+    padding: 0 11px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .reset-cancel { background: rgb(255 255 255 / .16); color: #FFFFFF; }
+  .reset-ok { background: #E34B4B; color: #FFFFFF; }
+
+  /* Two-Person Live Board */
+  .dual-board {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .person-card {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+  .person-card.is-me {
+    box-shadow: inset 0 0 0 2px var(--accent-color);
+  }
+  .person-card.p1 { --accent-color: var(--p1); --accent-soft: var(--p1-soft); }
+  .person-card.p2 { --accent-color: var(--p2); --accent-soft: var(--p2-soft); }
+
+  .person-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .person-id {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .person-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--accent-color);
+    flex-shrink: 0;
+  }
+  .person-name {
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .person-room {
+    font-size: 12px;
+    color: var(--quiet);
+    white-space: nowrap;
+  }
+  .me-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-color);
+    flex-shrink: 0;
+  }
+  .person-step-title {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.28;
+    min-height: 41px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .person-step-time {
+    font-size: 13px;
+    color: var(--quiet);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .person-step-time strong {
+    color: var(--text);
+    font-weight: 700;
+  }
+  .person-step-time.over strong {
+    color: var(--red);
+  }
+  .dots {
+    display: flex;
+    gap: 4px;
+    margin-top: 2px;
+  }
+  .dots span {
+    height: 5px;
+    flex: 1;
+    border-radius: 999px;
+    background: var(--fill-strong);
+  }
+  .dots span.done {
+    background: var(--accent-color);
+    opacity: .42;
+  }
+  .dots span.now {
+    background: var(--accent-color);
+  }
+  .alert-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 8px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .alert-chip.help {
+    background: var(--red-soft);
+    color: var(--red);
+  }
+  .alert-chip.sig {
+    background: var(--amber-soft);
+    color: var(--amber);
+  }
+
+  /* My Controls Card */
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .section-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .section-sub {
+    font-size: 12px;
+    color: var(--quiet);
+  }
+
+  /* Slim running mode (zero-scroll wet-hand + OLED battery-saver layout) */
+  body.is-running {
+    background: #000000;
+    color: #F2F3F5;
+    --ground: #000000;
+    --card: #0D0E10;
+    --fill: #17191D;
+    --fill-strong: #22252B;
+    --text: #F2F3F5;
+    --quiet: #9EA4B0;
+    --key: #F2F3F5;
+    --on-key: #000000;
+    --p1: #6CA8F8;
+    --p1-soft: rgb(108 168 248 / .18);
+    --p2: #E48AD5;
+    --p2-soft: rgb(228 138 213 / .18);
+    --amber: #F1B353;
+    --amber-soft: rgb(241 179 83 / .18);
+    --red: #F07373;
+    --red-soft: rgb(240 115 115 / .18);
+  }
+  body.is-running .app-sub,
+  body.is-running .foot-note { display: none; }
+  body.is-running .topbar { padding: 0; }
+  body.is-running .app-title { font-size: 16px; }
+  body.is-running .wrap { gap: 8px; }
+  body.is-running .layout { gap: 8px; }
+  body.is-running .col { gap: 8px; }
+  body.is-running .controls-strip { gap: 6px; }
+  body.is-running .seg button { min-height: 34px; padding: 0 10px; font-size: 12px; }
+
+  body.is-running .timer-card {
+    background: #0D0E10;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  body.is-running .bar-fill {
+    transition: none;
+  }
+  body.is-running .timer-digits { font-size: 24px; }
+  body.is-running .timer-head { align-items: center; }
+  body.is-running .state-pill { display: none; }
+  body.is-running .timer-meta { margin-top: 2px; font-size: 11px; white-space: nowrap; }
+  body.is-running .bar-track { height: 4px; }
+  body.is-running .sync-line { display: none; }
+  body.is-running .timer-adjust[data-auto-hide="1"] { display: none; }
+  body.is-running .timer-actions { grid-template-columns: auto auto; justify-content: end; }
+  body.is-running .btn-hero { min-height: 38px; padding: 0 12px; font-size: 13px; }
+  body.is-running .btn-hero-sub { min-height: 38px; padding: 0 10px; font-size: 12px; }
+  body.is-running .timer-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .timer-top-row { display: contents; }
+  .timer-tap-expand {
+    cursor: pointer;
+    text-align: left;
+    color: inherit;
+  }
+  body.is-running .person-card {
+    padding: 10px 12px;
+    gap: 4px;
+  }
+  body.is-running .person-step-title {
+    font-size: 14px;
+    min-height: 0;
+    -webkit-line-clamp: 1;
+  }
+  body.is-running .person-step-time { font-size: 12px; }
+  body.is-running .step-card { padding: 12px; }
+  body.is-running .section-head { margin-bottom: 8px; }
+
+  .step-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .step-btn {
+    width: 100%;
+    min-height: 58px;
+    padding: 9px 10px;
+    border-radius: var(--radius-el);
+    background: var(--fill);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 4px;
+    text-align: left;
+  }
+  .step-btn.span-full {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    min-height: 46px;
+  }
+  .step-top-line {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .step-btn.is-my-step {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .step-btn.is-my-step .step-num,
+  .step-btn.is-my-step .step-dur {
+    color: var(--on-key);
+    opacity: .75;
+  }
+  .step-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .step-num {
+    min-width: 22px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--quiet);
+    text-align: left;
+    flex-shrink: 0;
+  }
+  .step-info { min-width: 0; }
+  .step-name {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.22;
+  }
+  .step-dur {
+    display: none;
+  }
+  .step-badges {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  .who-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .who-badge.p1 {
+    background: var(--p1-soft);
+    color: var(--p1);
+  }
+  .who-badge.p2 {
+    background: var(--p2-soft);
+    color: var(--p2);
+  }
+  .step-btn.is-my-step .who-badge.p1,
+  .step-btn.is-my-step .who-badge.p2 {
+    background: rgb(255 255 255 / .22);
+    color: var(--on-key);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .step-btn.is-my-step .who-badge.p1,
+    .step-btn.is-my-step .who-badge.p2 {
+      background: rgb(0 0 0 / .16);
+      color: var(--on-key);
+    }
+  }
+
+  .primary-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .btn-next {
+    min-height: 52px;
+    border-radius: var(--radius-el);
+    background: var(--key);
+    color: var(--on-key);
+    font-size: 15px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-help {
+    min-height: 52px;
+    padding: 0 14px;
+    border-radius: var(--radius-el);
+    background: var(--fill);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .btn-help.active {
+    background: var(--red);
+    color: #FFFFFF;
+  }
+
+  /* Quick Signal Chips */
+  .signal-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .sig-chip {
+    min-height: 38px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .sig-chip.active {
+    background: var(--amber-soft);
+    color: var(--amber);
+  }
+
+  .foot-note {
+    font-size: 12px;
+    color: var(--quiet);
+    line-height: 1.45;
+    padding: 2px 4px 0;
+  }
+
+  /* Sheet Modal */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgb(0 0 0 / .42);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 12px 12px max(12px, env(safe-area-inset-bottom));
+    z-index: 40;
+  }
+  .overlay[hidden] { display: none; }
+  .sheet {
+    width: 100%;
+    max-width: 520px;
+    max-height: 86vh;
+    overflow-y: auto;
+    background: var(--card);
+    border-radius: 24px;
+    padding: 18px 16px max(18px, env(safe-area-inset-bottom));
+    box-shadow: var(--shadow-sheet);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sheet-head h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .field-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .field label {
+    font-size: 12px;
+    color: var(--quiet);
+    font-weight: 600;
+  }
+  .field input {
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: var(--radius-el);
+    background: var(--fill);
+    font-size: 14px;
+    width: 100%;
+  }
+  .edit-step-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .edit-step-row {
+    display: grid;
+    grid-template-columns: 1fr 68px 40px;
+    gap: 6px;
+    align-items: center;
+  }
+  .edit-step-row input {
+    min-height: 44px;
+    padding: 0 10px;
+    border-radius: var(--radius-el);
+    background: var(--fill);
+    font-size: 14px;
+    min-width: 0;
+  }
+  .edit-step-row input.min-inp {
+    text-align: center;
+  }
+  .del-btn {
+    min-width: 40px;
+    min-height: 44px;
+    border-radius: var(--radius-el);
+    background: var(--fill);
+    color: var(--quiet);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .add-step-btn {
+    min-height: 44px;
+    border-radius: var(--radius-el);
+    background: var(--fill);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .sheet-save {
+    min-height: 48px;
+    border-radius: var(--radius-el);
+    background: var(--key);
+    color: var(--on-key);
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="title-group">
+      <h1 class="app-title">헤드스파 2인 진행보드</h1>
+      <p class="app-sub" id="sessionLabel">오늘 16:00 · 최*미 · 데일리 케어 2인</p>
+    </div>
+    <button type="button" class="icon-btn" id="openEditBtn" aria-label="코스 및 이름 편집">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-settings"></use></svg>
+      <span>편집</span>
+    </button>
+  </header>
+
+  <div class="controls-strip">
+    <div class="seg" role="group" aria-label="코스 선택">
+      <button type="button" data-course="daily" aria-pressed="true">데일리 (3번 패스)</button>
+      <button type="button" data-course="detox" aria-pressed="false">디톡스 (전체)</button>
+    </div>
+    <div class="seg me-seg" role="group" aria-label="내 화면 선택">
+      <button type="button" data-me="p1" id="meBtnP1" aria-pressed="true">나: 혁이</button>
+      <button type="button" data-me="p2" id="meBtnP2" aria-pressed="false">나: 예진</button>
+    </div>
+  </div>
+
+  <main class="layout">
+    <div class="col">
+      <!-- Main Timer Card -->
+      <section class="card timer-card" aria-label="동시 진행 타이머">
+        <div class="timer-top-row">
+          <div class="timer-head">
+            <button type="button" class="timer-tap-expand" id="timerTapExpand" aria-label="시간 조절 열기/닫기">
+              <div class="timer-digits" id="elapsedText">00:00</div>
+              <div class="timer-meta" id="timerMeta">목표 60분 · 시작 전</div>
+            </button>
+            <button type="button" class="wake-chip" id="wakeChip" data-state="idle" aria-live="polite" title="탭해서 화면 켜짐 유지 다시 시도">켜짐 대기</button><span class="sync-badge" id="syncBadge" aria-live="polite"></span>
+            <span class="state-pill">
+              <span class="state-dot" id="stateDot"></span>
+              <span id="stateLabel">대기</span>
+            </span>
+          </div>
+
+          <div class="timer-actions">
+            <button type="button" class="btn-hero" id="toggleTimerBtn">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span id="toggleTimerLabel">동시 시작</span>
+            </button>
+            <button type="button" class="btn-hero-sub" id="resetTimerBtn" aria-label="전체 초기화">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg>
+              <span>초기화</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bar-track" aria-hidden="true">
+          <div class="bar-fill" id="overallBar"></div>
+        </div>
+
+        <div class="timer-adjust" id="timerAdjustBar" data-auto-hide="1" role="group" aria-label="목표 시간 조절">
+          <button type="button" data-delta="-10">-10분</button>
+          <button type="button" data-delta="-5">-5분</button>
+          <span class="target-readout" id="targetReadout">60분</span>
+          <button type="button" data-delta="5">+5분</button>
+          <button type="button" data-delta="10">+10분</button>
+        </div>
+
+        <div class="sync-line" id="syncSummary">동시 시작을 누르면 두 사람 화면의 경과 시간이 함께 흐릅니다.</div>
+
+        <div class="reset-confirm" id="resetConfirm" hidden>
+          <span>타이머와 두 사람 진행 상태를 모두 초기화할까요?</span>
+          <div class="actions">
+            <button type="button" class="reset-cancel" id="resetCancelBtn">취소</button>
+            <button type="button" class="reset-ok" id="resetOkBtn">초기화</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dual Live Status -->
+      <section class="dual-board" aria-label="두 사람 현재 진행 상태">
+        <article class="person-card p1" id="cardP1">
+          <div class="person-top">
+            <div class="person-id">
+              <span class="person-dot" aria-hidden="true"></span>
+              <span class="person-name" id="nameP1">혁이</span>
+            </div>
+            <span class="person-room" id="roomP1">3번방</span>
+          </div>
+          <div class="person-step-title" id="stepTitleP1">대기 중</div>
+          <div class="dots" id="dotsP1" aria-hidden="true"></div>
+          <div id="alertsP1"></div>
+        </article>
+
+        <article class="person-card p2" id="cardP2">
+          <div class="person-top">
+            <div class="person-id">
+              <span class="person-dot" aria-hidden="true"></span>
+              <span class="person-name" id="nameP2">예진</span>
+            </div>
+            <span class="person-room" id="roomP2">2번방</span>
+          </div>
+          <div class="person-step-title" id="stepTitleP2">대기 중</div>
+          <div class="dots" id="dotsP2" aria-hidden="true"></div>
+          <div id="alertsP2"></div>
+        </article>
+      </section>
+    </div>
+
+    <div class="col">
+      <!-- My Step Controls -->
+      <section class="card step-card" aria-label="코스 단계 버튼">
+        <div class="section-head">
+          <h2 class="section-title" id="stepPanelTitle">혁이 진행 단계 누르기</h2>
+          <span class="section-sub" id="courseTotalBadge">총 60분</span>
+        </div>
+
+        <div class="step-list" id="stepList"></div>
+
+        <div class="primary-row">
+          <button type="button" class="btn-next" id="nextStepBtn">
+            <span id="nextStepLabel">첫 단계 시작</span>
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+          </button>
+          <button type="button" class="btn-help" id="helpToggleBtn" aria-pressed="false">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-bell"></use></svg>
+            <span>확인 요청</span>
+          </button>
+        </div>
+
+        <div class="signal-row" id="signalRow" aria-label="빠른 상태 알림"></div>
+      </section>
+
+      <p class="foot-note">기본 순서는 보내 주신 구성대로 맞춰 뒀어요. 각 단계 시간(분)은 우측 상단 <strong>편집</strong>에서 바로 조정할 수 있고, 두 사람 화면에 그대로 공유됩니다.</p>
+    </div>
+  </main>
+</div>
+
+<!-- Edit Sheet -->
+<div class="overlay" id="editOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="editTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="editTitle">코스 · 이름 편집</h2>
+      <button type="button" class="icon-btn" id="closeEditBtn" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+
+    <div class="field">
+      <label for="inpLabel">상단 예약 안내 문구</label>
+      <input id="inpLabel" type="text" placeholder="예: 오늘 16:00 · 최*미 · 데일리 케어 2인">
+    </div>
+
+    <div class="field">
+      <label for="inpFbUrl">실시간 동기화 Firebase URL (선택 · 1회 설정)</label>
+      <input id="inpFbUrl" type="url" placeholder="https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app">
+    </div>
+    <div class="field">
+      <label for="inpRoomCode">동기화 방 코드 (두 폰이 동일하게)</label>
+      <input id="inpRoomCode" type="text" placeholder="modeline-spa">
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label for="inpP1Name">왼쪽 이름</label>
+        <input id="inpP1Name" type="text" maxlength="12">
+      </div>
+      <div class="field">
+        <label for="inpP1Room">왼쪽 룸</label>
+        <input id="inpP1Room" type="text" maxlength="12">
+      </div>
+      <div class="field">
+        <label for="inpP2Name">오른쪽 이름</label>
+        <input id="inpP2Name" type="text" maxlength="12">
+      </div>
+      <div class="field">
+        <label for="inpP2Room">오른쪽 룸</label>
+        <input id="inpP2Room" type="text" maxlength="12">
+      </div>
+    </div>
+
+    <div>
+      <div class="section-head" style="margin-bottom:8px;">
+        <h3 class="section-title" id="editCourseHeading">데일리 케어 단계</h3>
+        <span class="section-sub" id="editTotalMin">60분</span>
+      </div>
+      <div class="edit-step-list" id="editStepList"></div>
+      <button type="button" class="add-step-btn" id="addStepBtn" style="width:100%;margin-top:8px;">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+        <span>단계 추가</span>
+      </button>
+    </div>
+
+    <button type="button" class="sheet-save" id="saveEditBtn">저장하기</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  const DEFAULT_COURSES = {
+    daily: {
+      label: '데일리 케어',
+      steps: [
+        { code: '1', name: '스켈링 도포', min: 10 },
+        { code: '2', name: '두피지압', min: 10 },
+        { code: '4', name: '물순환', min: 10 },
+        { code: '5', name: '샴푸', min: 10 },
+        { code: '5-1', name: '샴푸헹굼', min: 5 },
+        { code: '6', name: '두피팩 및 트리트먼트 도포', min: 10 },
+        { code: '6-1', name: '마무리헹굼', min: 5 }
+      ]
+    },
+    detox: {
+      label: '디톡스 힐링',
+      steps: [
+        { code: '1', name: '스켈링 도포', min: 10 },
+        { code: '2', name: '두피지압', min: 10 },
+        { code: '3', name: '아로마 마사지 (데콜테 등 괄사 포함)', min: 20 },
+        { code: '4', name: '물순환', min: 10 },
+        { code: '5', name: '샴푸', min: 10 },
+        { code: '5-1', name: '샴푸헹굼', min: 5 },
+        { code: '6', name: '두피팩 및 트리트먼트 도포', min: 15 },
+        { code: '6-1', name: '마무리헹굼', min: 10 }
+      ]
+    }
+  };
+
+  const QUICK_SIGNALS = ['수건 추가', '물온도 체크', '5분 지연', '마무리 준비'];
+
+  // Default Firebase RTDB URL (baked in once provided)
+  const DEFAULT_FB_URL = 'https://spatime-a3352-default-rtdb.asia-southeast1.firebasedatabase.app';
+  const DEFAULT_ROOM_CODE = 'modeline-spa';
+  const SYNC_KEYS = new Set([
+    'hs_course', 'hs_target_min', 'hs_session_start', 'hs_session_paused_at', 'hs_session_paused_ms',
+    'hs_p1_step', 'hs_p1_step_at', 'hs_p1_help', 'hs_p1_signal', 'hs_p1_signal_at',
+    'hs_p2_step', 'hs_p2_step_at', 'hs_p2_help', 'hs_p2_signal', 'hs_p2_signal_at',
+    'hs_p1_name', 'hs_p2_name', 'hs_p1_room', 'hs_p2_room', 'hs_label',
+    'hs_steps_daily', 'hs_steps_detox'
+  ]);
+
+  // Allow 1-tap setup via URL params (?db=...&room=...)
+  (function captureUrlConfig() {
+    try {
+      const q = new URLSearchParams(location.search);
+      const db = q.get('db');
+      const room = q.get('room');
+      if (db) localStorage.setItem('hs_fb_url', db.trim().replace(/\/+$/, ''));
+      if (room) localStorage.setItem('hs_fb_room', room.trim());
+    } catch (_) {}
+  })();
+
+  function getFbUrl() {
+    try {
+      const v = (localStorage.getItem('hs_fb_url') || DEFAULT_FB_URL || '').trim();
+      return v ? v.replace(/\/+$/, '') : '';
+    } catch (_) { return DEFAULT_FB_URL; }
+  }
+  function getFbRoom() {
+    try {
+      return (localStorage.getItem('hs_fb_room') || DEFAULT_ROOM_CODE).trim().replace(/[^a-zA-Z0-9_-]/g, '') || DEFAULT_ROOM_CODE;
+    } catch (_) { return DEFAULT_ROOM_CODE; }
+  }
+
+  let fbEs = null;
+  let fbPollTimer = null;
+  function setSyncBadge(text, cls) {
+    const b = document.getElementById('syncBadge');
+    if (!b) return;
+    b.textContent = text;
+    b.className = 'sync-badge' + (cls ? ' ' + cls : '');
+  }
+
+  function fbEndpoint() {
+    const base = getFbUrl();
+    if (!base) return '';
+    return base + '/rooms/' + encodeURIComponent(getFbRoom()) + '.json';
+  }
+
+  function applyRemoteData(data) {
+    if (!data || typeof data !== 'object') return;
+    let changed = false;
+    Object.keys(data).forEach(k => {
+      if (!SYNC_KEYS.has(k)) return;
+      const val = data[k] == null ? '' : String(data[k]);
+      try {
+        if (localStorage.getItem(k) !== val) {
+          localStorage.setItem(k, val);
+          changed = true;
+        }
+      } catch (_) {}
+    });
+    if (changed && typeof render === 'function') {
+      render();
+      if (typeof window.__syncPower === 'function') window.__syncPower();
+    }
+  }
+
+  function fbPushKey(k, val) {
+    const ep = fbEndpoint();
+    if (!ep || !SYNC_KEYS.has(k)) return;
+    fetch(ep, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ [k]: String(val) })
+    }).then(r => {
+      if (r.ok) setSyncBadge('동기화 ON', 'ok');
+      else setSyncBadge('동기화 오류', 'err');
+    }).catch(() => setSyncBadge('오프라인', 'err'));
+  }
+
+  function fbStartSync() {
+    if (fbEs) { try { fbEs.close(); } catch (_) {} fbEs = null; }
+    if (fbPollTimer) { clearInterval(fbPollTimer); fbPollTimer = null; }
+    const ep = fbEndpoint();
+    if (!ep) {
+      setSyncBadge('단독 모드', '');
+      return;
+    }
+    setSyncBadge('연결 중…', '');
+
+    fetch(ep).then(r => r.json()).then(d => {
+      applyRemoteData(d);
+      setSyncBadge('동기화 ON', 'ok');
+    }).catch(() => setSyncBadge('오프라인', 'err'));
+
+    if ('EventSource' in window) {
+      try {
+        fbEs = new EventSource(ep);
+        fbEs.addEventListener('put', e => {
+          try {
+            const msg = JSON.parse(e.data);
+            if (!msg) return;
+            if (msg.path === '/') {
+              applyRemoteData(msg.data);
+            } else if (typeof msg.path === 'string' && msg.path.length > 1) {
+              const key = msg.path.slice(1);
+              applyRemoteData({ [key]: msg.data });
+            }
+            setSyncBadge('동기화 ON', 'ok');
+          } catch (_) {}
+        });
+        fbEs.addEventListener('patch', e => {
+          try {
+            const msg = JSON.parse(e.data);
+            if (msg && msg.path === '/') applyRemoteData(msg.data);
+            setSyncBadge('동기화 ON', 'ok');
+          } catch (_) {}
+        });
+        fbEs.onerror = () => {
+          setSyncBadge('재연결 중', 'err');
+        };
+      } catch (_) {}
+    }
+
+    fbPollTimer = setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      fetch(ep).then(r => r.json()).then(applyRemoteData).catch(() => {});
+    }, 10000);
+  }
+
+  // Safe localStorage helpers + Firebase sync push
+  function lsGet(k) {
+    try { return localStorage.getItem(k); } catch (_) { return null; }
+  }
+  function lsSet(k, v) {
+    try { localStorage.setItem(k, String(v)); } catch (_) {}
+    fbPushKey(k, v);
+  }
+  function ssGet(k) {
+    try { return sessionStorage.getItem(k); } catch (_) { return null; }
+  }
+  function ssSet(k, v) {
+    try { sessionStorage.setItem(k, String(v)); } catch (_) {}
+  }
+
+  function getCourseKey() {
+    const k = lsGet('hs_course');
+    return (k === 'detox' || k === 'daily') ? k : 'daily';
+  }
+  function getTargetMin() {
+    const n = parseInt(lsGet('hs_target_min') || '', 10);
+    if (Number.isFinite(n) && n >= 10 && n <= 240) return n;
+    return 60;
+  }
+  function getSteps(courseKey) {
+    const raw = lsGet('hs_steps_' + courseKey);
+    if (raw) {
+      try {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr) && arr.length > 0) {
+          return arr
+            .map((s, i) => ({
+              code: String(s && s.code || (i + 1)).trim(),
+              name: String(s && s.name || '').trim() || '단계',
+              min: Math.max(1, Math.min(180, parseInt(s && s.min, 10) || 10))
+            }));
+        }
+      } catch (_) {}
+    }
+    return DEFAULT_COURSES[courseKey].steps.map(s => ({ ...s }));
+  }
+  function getMe() {
+    return ssGet('hs_me') === 'p2' ? 'p2' : 'p1';
+  }
+  function getName(p) {
+    const v = lsGet('hs_' + p + '_name');
+    return v && v.trim() ? v.trim() : (p === 'p1' ? '혁이' : '예진');
+  }
+  function getRoom(p) {
+    const v = lsGet('hs_' + p + '_room');
+    return v && v.trim() ? v.trim() : (p === 'p1' ? '3번방' : '2번방');
+  }
+  function getStepVal(p) {
+    const v = lsGet('hs_' + p + '_step');
+    return v == null ? '' : v;
+  }
+  function getStepAt(p) {
+    const n = parseInt(lsGet('hs_' + p + '_step_at') || '', 10);
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  }
+  function isHelpOn(p) {
+    return lsGet('hs_' + p + '_help') === '1';
+  }
+  function getSignal(p) {
+    return (lsGet('hs_' + p + '_signal') || '').trim();
+  }
+  function getTimerState() {
+    const start = parseInt(lsGet('hs_session_start') || '', 10) || 0;
+    const pausedAt = parseInt(lsGet('hs_session_paused_at') || '', 10) || 0;
+    const pausedMs = parseInt(lsGet('hs_session_paused_ms') || '', 10) || 0;
+    return { start, pausedAt, pausedMs };
+  }
+  function getElapsedMs(now) {
+    const { start, pausedAt, pausedMs } = getTimerState();
+    if (!start) return 0;
+    const ref = pausedAt ? pausedAt : now;
+    return Math.max(0, ref - start - pausedMs);
+  }
+  function formatClock(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    if (h > 0) return String(h) + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+  function formatHHMM(epochMs) {
+    const d = new Date(epochMs);
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+  function makeGlyph(name) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'glyph');
+    svg.setAttribute('aria-hidden', 'true');
+    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttribute('href', '#glyph-' + name);
+    svg.appendChild(use);
+    return svg;
+  }
+
+  // DOM refs
+  const el = id => document.getElementById(id);
+
+  function render() {
+    const now = Date.now();
+    const courseKey = getCourseKey();
+    const steps = getSteps(courseKey);
+    const totalMin = getTargetMin();
+    const totalMs = totalMin * 60000;
+    const me = getMe();
+    el('targetReadout').textContent = totalMin + '분';
+
+    const p1Name = getName('p1');
+    const p2Name = getName('p2');
+    const p1Room = getRoom('p1');
+    const p2Room = getRoom('p2');
+
+    // Header label
+    const savedLabel = lsGet('hs_title_label');
+    el('sessionLabel').textContent = savedLabel && savedLabel.trim()
+      ? savedLabel.trim()
+      : '오늘 16:00 · 최*미 · 데일리 케어 2인';
+
+    // Course & Me switcher
+    document.querySelectorAll('[data-course]').forEach(btn => {
+      btn.setAttribute('aria-pressed', btn.dataset.course === courseKey ? 'true' : 'false');
+    });
+    el('meBtnP1').textContent = '나: ' + p1Name;
+    el('meBtnP2').textContent = '나: ' + p2Name;
+    el('meBtnP1').setAttribute('aria-pressed', me === 'p1' ? 'true' : 'false');
+    el('meBtnP2').setAttribute('aria-pressed', me === 'p2' ? 'true' : 'false');
+
+    // Timer
+    const { start, pausedAt } = getTimerState();
+    document.body.classList.toggle('is-running', Boolean(start));
+    const elapsed = getElapsedMs(now);
+    el('elapsedText').textContent = formatClock(elapsed);
+    const pct = totalMs > 0 ? Math.min(100, (elapsed / totalMs) * 100) : 0;
+    el('overallBar').style.width = pct.toFixed(1) + '%';
+
+    const stateDot = el('stateDot');
+    const stateLabel = el('stateLabel');
+    const toggleBtn = el('toggleTimerBtn');
+    toggleBtn.textContent = '';
+
+    if (!start) {
+      stateDot.className = 'state-dot';
+      stateLabel.textContent = '대기';
+      el('timerMeta').textContent = '목표 ' + totalMin + '분 · 시작 전';
+      toggleBtn.appendChild(makeGlyph('play'));
+      const sp = document.createElement('span');
+      sp.textContent = '동시 시작';
+      toggleBtn.appendChild(sp);
+    } else if (pausedAt) {
+      stateDot.className = 'state-dot paused';
+      stateLabel.textContent = '일시정지';
+      el('timerMeta').textContent = '목표 ' + totalMin + '분 · 정지됨';
+      toggleBtn.appendChild(makeGlyph('play'));
+      const sp = document.createElement('span');
+      sp.textContent = '이어서 진행';
+      toggleBtn.appendChild(sp);
+    } else {
+      stateDot.className = 'state-dot live';
+      stateLabel.textContent = '진행 중';
+      const remainMs = totalMs - elapsed;
+      const estEnd = formatHHMM(now + Math.max(0, remainMs));
+      if (remainMs >= 0) {
+        el('timerMeta').textContent = '목표 ' + totalMin + '분 · 예상 종료 ' + estEnd;
+      } else {
+        el('timerMeta').textContent = '목표 초과 +' + formatClock(-remainMs);
+      }
+      toggleBtn.appendChild(makeGlyph('pause'));
+      const sp = document.createElement('span');
+      sp.textContent = '일시정지';
+      toggleBtn.appendChild(sp);
+    }
+
+    // Both person cards
+    const p1Step = getStepVal('p1');
+    const p2Step = getStepVal('p2');
+
+    function renderPerson(p, name, room, stepVal) {
+      const card = el('card' + p.toUpperCase());
+      card.classList.toggle('is-me', me === p);
+      el('name' + p.toUpperCase()).textContent = name;
+      el('room' + p.toUpperCase()).textContent = room;
+
+      const titleEl = el('stepTitle' + p.toUpperCase());
+      const dotsEl = el('dots' + p.toUpperCase());
+      dotsEl.textContent = '';
+
+      let activeIdx = -1;
+      if (stepVal === 'done') {
+        titleEl.textContent = '관리 완료';
+        activeIdx = steps.length;
+      } else if (stepVal !== '' && Number.isFinite(parseInt(stepVal, 10))) {
+        const idx = Math.max(0, Math.min(steps.length - 1, parseInt(stepVal, 10)));
+        activeIdx = idx;
+        const st = steps[idx];
+        titleEl.textContent = (st.code || (idx + 1)) + '. ' + st.name;
+      } else {
+        titleEl.textContent = '대기 중';
+      }
+
+      for (let i = 0; i < steps.length; i++) {
+        const d = document.createElement('span');
+        if (i < activeIdx) d.className = 'done';
+        else if (i === activeIdx) d.className = 'now';
+        dotsEl.appendChild(d);
+      }
+
+      const alertsEl = el('alerts' + p.toUpperCase());
+      alertsEl.textContent = '';
+      if (isHelpOn(p)) {
+        const chip = document.createElement('div');
+        chip.className = 'alert-chip help';
+        chip.appendChild(makeGlyph('alert-circle'));
+        const txt = document.createElement('span');
+        txt.textContent = '확인·도움 요청';
+        chip.appendChild(txt);
+        alertsEl.appendChild(chip);
+      }
+      const sig = getSignal(p);
+      if (sig) {
+        const chip = document.createElement('div');
+        chip.className = 'alert-chip sig';
+        if (isHelpOn(p)) chip.style.marginTop = '5px';
+        const txt = document.createElement('span');
+        txt.textContent = sig;
+        chip.appendChild(txt);
+        alertsEl.appendChild(chip);
+      }
+    }
+
+    renderPerson('p1', p1Name, p1Room, p1Step);
+    renderPerson('p2', p2Name, p2Room, p2Step);
+
+    // Sync comparison text
+    const syncEl = el('syncSummary');
+    if (p1Step === 'done' && p2Step === 'done') {
+      syncEl.textContent = '두 분 모두 관리 완료됐어요. 수고하셨습니다!';
+    } else if (p1Step === '' && p2Step === '') {
+      syncEl.textContent = start
+        ? '아래에서 현재 진행 중인 단계 버튼을 눌러 서로 공유해 보세요.'
+        : '동시 시작을 누르면 두 사람 화면의 경과 시간이 함께 흐릅니다.';
+    } else if (p1Step === p2Step && p1Step !== '') {
+      const idx = Math.max(0, Math.min(steps.length - 1, parseInt(p1Step, 10)));
+      const cd = steps[idx].code || String(idx + 1);
+      syncEl.textContent = '두 분 모두 ' + cd + '번(' + steps[idx].name + ') 함께 진행 중';
+    } else {
+      const i1 = p1Step === 'done' ? steps.length : (p1Step === '' ? -1 : parseInt(p1Step, 10));
+      const i2 = p2Step === 'done' ? steps.length : (p2Step === '' ? -1 : parseInt(p2Step, 10));
+      if (i1 > i2) {
+        syncEl.textContent = p1Name + '님이 ' + (i1 - i2) + '단계 앞서 진행 중이에요.';
+      } else if (i2 > i1) {
+        syncEl.textContent = p2Name + '님이 ' + (i2 - i1) + '단계 앞서 진행 중이에요.';
+      } else {
+        syncEl.textContent = '진행 상태가 실시간으로 공유됩니다.';
+      }
+    }
+
+    // My step panel
+    const myName = me === 'p1' ? p1Name : p2Name;
+    const myStep = me === 'p1' ? p1Step : p2Step;
+    const savedSteps = lsGet('hs_steps_' + courseKey);
+    el('stepPanelTitle').textContent = myName + ' 진행 단계 누르기';
+    el('courseTotalBadge').textContent = '목표 ' + totalMin + '분';
+
+    const listEl = el('stepList');
+    listEl.textContent = '';
+
+    steps.forEach((st, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'step-btn';
+      const isMine = myStep === String(idx);
+      if (isMine) btn.classList.add('is-my-step');
+
+      const topLine = document.createElement('div');
+      topLine.className = 'step-top-line';
+
+      const num = document.createElement('span');
+      num.className = 'step-num';
+      num.textContent = st.code || String(idx + 1);
+
+      const badges = document.createElement('div');
+      badges.className = 'step-badges';
+      if (p1Step === String(idx)) {
+        const b = document.createElement('span');
+        b.className = 'who-badge p1';
+        b.textContent = p1Name;
+        badges.appendChild(b);
+      }
+      if (p2Step === String(idx)) {
+        const b = document.createElement('span');
+        b.className = 'who-badge p2';
+        b.textContent = p2Name;
+        badges.appendChild(b);
+      }
+
+      topLine.appendChild(num);
+      topLine.appendChild(badges);
+
+      const nm = document.createElement('div');
+      nm.className = 'step-name';
+      nm.textContent = st.name;
+
+      btn.appendChild(topLine);
+      btn.appendChild(nm);
+      btn.addEventListener('click', () => setPersonStep(me, String(idx)));
+      listEl.appendChild(btn);
+    });
+
+    // Done button
+    const doneBtn = document.createElement('button');
+    doneBtn.type = 'button';
+    doneBtn.className = 'step-btn span-full';
+    if (myStep === 'done') doneBtn.classList.add('is-my-step');
+    const dLeft = document.createElement('div');
+    dLeft.className = 'step-left';
+    const dNum = document.createElement('span');
+    dNum.className = 'step-num';
+    dNum.appendChild(makeGlyph('check'));
+    const dInfo = document.createElement('div');
+    dInfo.className = 'step-info';
+    const dName = document.createElement('div');
+    dName.className = 'step-name';
+    dName.textContent = '관리 완료';
+    dInfo.appendChild(dName);
+    dLeft.appendChild(dNum);
+    dLeft.appendChild(dInfo);
+    const dBadges = document.createElement('div');
+    dBadges.className = 'step-badges';
+    if (p1Step === 'done') {
+      const b = document.createElement('span');
+      b.className = 'who-badge p1';
+      b.textContent = p1Name;
+      dBadges.appendChild(b);
+    }
+    if (p2Step === 'done') {
+      const b = document.createElement('span');
+      b.className = 'who-badge p2';
+      b.textContent = p2Name;
+      dBadges.appendChild(b);
+    }
+    doneBtn.appendChild(dLeft);
+    doneBtn.appendChild(dBadges);
+    doneBtn.addEventListener('click', () => setPersonStep(me, 'done'));
+    listEl.appendChild(doneBtn);
+
+    // Next step CTA label
+    const nextBtn = el('nextStepBtn');
+    const nextLabel = el('nextStepLabel');
+    if (myStep === '') {
+      const firstCode = steps[0].code || '1';
+      nextLabel.textContent = firstCode + '번 시작 (' + steps[0].name + ')';
+      nextBtn.disabled = false;
+      nextBtn.style.opacity = '1';
+    } else if (myStep === 'done') {
+      nextLabel.textContent = '완료됨';
+      nextBtn.disabled = true;
+      nextBtn.style.opacity = '.55';
+    } else {
+      const curIdx = parseInt(myStep, 10);
+      if (curIdx + 1 < steps.length) {
+        const nextCode = steps[curIdx + 1].code || String(curIdx + 2);
+        nextLabel.textContent = '다음: ' + nextCode + '. ' + steps[curIdx + 1].name;
+      } else {
+        nextLabel.textContent = '관리 완료로 표시';
+      }
+      nextBtn.disabled = false;
+      nextBtn.style.opacity = '1';
+    }
+
+    // Help toggle
+    const helpOn = isHelpOn(me);
+    const helpBtn = el('helpToggleBtn');
+    helpBtn.classList.toggle('active', helpOn);
+    helpBtn.setAttribute('aria-pressed', helpOn ? 'true' : 'false');
+
+    // Quick signals
+    const mySig = getSignal(me);
+    const sigRow = el('signalRow');
+    sigRow.textContent = '';
+    QUICK_SIGNALS.forEach(txt => {
+      const c = document.createElement('button');
+      c.type = 'button';
+      c.className = 'sig-chip' + (mySig === txt ? ' active' : '');
+      c.textContent = txt;
+      c.addEventListener('click', () => {
+        const nextVal = mySig === txt ? '' : txt;
+        lsSet('hs_' + me + '_signal', nextVal);
+        lsSet('hs_' + me + '_signal_at', nextVal ? String(Date.now()) : '');
+        render();
+      });
+      sigRow.appendChild(c);
+    });
+  }
+
+  function setPersonStep(p, val) {
+    const now = Date.now();
+    // Auto-start session timer if they tap their first step before hitting Start
+    const { start } = getTimerState();
+    if (!start && val !== 'done') {
+      lsSet('hs_session_start', String(now));
+      lsSet('hs_session_paused_at', '');
+      lsSet('hs_session_paused_ms', '0');
+      syncWakeLock(true);
+    }
+    lsSet('hs_' + p + '_step', val);
+    lsSet('hs_' + p + '_step_at', String(now));
+    // Clear previous quick signal when moving steps? Keep help toggle until turned off manually.
+    render();
+  }
+
+  // Event bindings
+  document.querySelectorAll('[data-course]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const ck = btn.dataset.course;
+      lsSet('hs_course', ck);
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-delta]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const delta = parseInt(btn.dataset.delta, 10) || 0;
+      const next = Math.max(10, Math.min(240, getTargetMin() + delta));
+      lsSet('hs_target_min', String(next));
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-me]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      ssSet('hs_me', btn.dataset.me);
+      render();
+    });
+  });
+
+  el('timerTapExpand').addEventListener('click', () => {
+    const bar = el('timerAdjustBar');
+    if (!document.body.classList.contains('is-running')) return;
+    bar.dataset.autoHide = bar.dataset.autoHide === '1' ? '0' : '1';
+  });
+
+  el('toggleTimerBtn').addEventListener('click', () => {
+    const now = Date.now();
+    const { start, pausedAt, pausedMs } = getTimerState();
+    let willRun = false;
+    if (!start) {
+      lsSet('hs_session_start', String(now));
+      lsSet('hs_session_paused_at', '');
+      lsSet('hs_session_paused_ms', '0');
+      willRun = true;
+    } else if (pausedAt) {
+      const added = Math.max(0, now - pausedAt);
+      lsSet('hs_session_paused_ms', String(pausedMs + added));
+      lsSet('hs_session_paused_at', '');
+      willRun = true;
+    } else {
+      lsSet('hs_session_paused_at', String(now));
+      willRun = false;
+    }
+    // Call synchronously inside user gesture so iOS allows Wake Lock & silent video
+    syncWakeLock(willRun);
+    render();
+  });
+
+  el('wakeChip').addEventListener('click', () => {
+    const { start, pausedAt } = getTimerState();
+    syncWakeLock(Boolean(start && !pausedAt), true);
+  });
+
+  el('resetTimerBtn').addEventListener('click', () => {
+    el('resetConfirm').hidden = false;
+  });
+  el('resetCancelBtn').addEventListener('click', () => {
+    el('resetConfirm').hidden = true;
+  });
+  el('resetOkBtn').addEventListener('click', () => {
+    const keys = [
+      'hs_session_start', 'hs_session_paused_at', 'hs_session_paused_ms',
+      'hs_p1_step', 'hs_p1_step_at', 'hs_p1_help', 'hs_p1_signal', 'hs_p1_signal_at',
+      'hs_p2_step', 'hs_p2_step_at', 'hs_p2_help', 'hs_p2_signal', 'hs_p2_signal_at'
+    ];
+    keys.forEach(k => lsSet(k, ''));
+    el('resetConfirm').hidden = true;
+    syncWakeLock(false);
+    render();
+  });
+
+  el('nextStepBtn').addEventListener('click', () => {
+    const me = getMe();
+    const steps = getSteps(getCourseKey());
+    const cur = getStepVal(me);
+    if (cur === '') {
+      setPersonStep(me, '0');
+    } else if (cur !== 'done') {
+      const nextIdx = parseInt(cur, 10) + 1;
+      setPersonStep(me, nextIdx < steps.length ? String(nextIdx) : 'done');
+    }
+  });
+
+  el('helpToggleBtn').addEventListener('click', () => {
+    const me = getMe();
+    lsSet('hs_' + me + '_help', isHelpOn(me) ? '' : '1');
+    render();
+  });
+
+  // Edit sheet logic
+  let draftSteps = [];
+  function renderEditSteps() {
+    const wrap = el('editStepList');
+    wrap.textContent = '';
+    let sum = 0;
+    draftSteps.forEach((st, idx) => {
+      sum += parseInt(st.min, 10) || 0;
+      const row = document.createElement('div');
+      row.className = 'edit-step-row';
+
+      const nameInp = document.createElement('input');
+      nameInp.type = 'text';
+      nameInp.value = st.name;
+      nameInp.placeholder = '단계명';
+      nameInp.addEventListener('input', () => { st.name = nameInp.value; });
+
+      const minInp = document.createElement('input');
+      minInp.type = 'number';
+      minInp.className = 'min-inp';
+      minInp.min = '1';
+      minInp.max = '180';
+      minInp.value = String(st.min);
+      minInp.addEventListener('input', () => {
+        st.min = Math.max(1, Math.min(180, parseInt(minInp.value, 10) || 1));
+        updateEditTotal();
+      });
+
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'del-btn';
+      del.setAttribute('aria-label', '단계 삭제');
+      del.appendChild(makeGlyph('trash'));
+      del.disabled = draftSteps.length <= 1;
+      del.style.opacity = draftSteps.length <= 1 ? '.35' : '1';
+      del.addEventListener('click', () => {
+        if (draftSteps.length <= 1) return;
+        draftSteps.splice(idx, 1);
+        renderEditSteps();
+      });
+
+      row.appendChild(nameInp);
+      row.appendChild(minInp);
+      row.appendChild(del);
+      wrap.appendChild(row);
+    });
+    el('editTotalMin').textContent = sum + '분';
+  }
+  function updateEditTotal() {
+    const sum = draftSteps.reduce((a, s) => a + (parseInt(s.min, 10) || 0), 0);
+    el('editTotalMin').textContent = sum + '분';
+  }
+
+  el('openEditBtn').addEventListener('click', () => {
+    if (el('inpFbUrl')) el('inpFbUrl').value = getFbUrl();
+    if (el('inpRoomCode')) el('inpRoomCode').value = getFbRoom();
+    const courseKey = getCourseKey();
+    el('inpLabel').value = lsGet('hs_title_label') || '오늘 16:00 · 최*미 · 데일리 케어 2인';
+    el('inpP1Name').value = getName('p1');
+    el('inpP1Room').value = getRoom('p1');
+    el('inpP2Name').value = getName('p2');
+    el('inpP2Room').value = getRoom('p2');
+    el('editCourseHeading').textContent = DEFAULT_COURSES[courseKey].label + ' 단계';
+    draftSteps = getSteps(courseKey).map(s => ({ ...s }));
+    renderEditSteps();
+    el('editOverlay').hidden = false;
+  });
+
+  el('closeEditBtn').addEventListener('click', () => {
+    el('editOverlay').hidden = true;
+  });
+  el('editOverlay').addEventListener('click', (e) => {
+    if (e.target === el('editOverlay')) el('editOverlay').hidden = true;
+  });
+
+  el('addStepBtn').addEventListener('click', () => {
+    draftSteps.push({ code: String(draftSteps.length + 1), name: '새 단계', min: 10 });
+    renderEditSteps();
+  });
+
+  el('saveEditBtn').addEventListener('click', () => {
+    const courseKey = getCourseKey();
+    lsSet('hs_title_label', el('inpLabel').value.trim());
+    lsSet('hs_p1_name', el('inpP1Name').value.trim() || '혁이');
+    lsSet('hs_p1_room', el('inpP1Room').value.trim() || '3번방');
+    lsSet('hs_p2_name', el('inpP2Name').value.trim() || '예진');
+    lsSet('hs_p2_room', el('inpP2Room').value.trim() || '2번방');
+    if (el('inpFbUrl')) {
+      const nextUrl = el('inpFbUrl').value.trim().replace(/\/+$/, '');
+      const nextRoom = (el('inpRoomCode').value.trim() || DEFAULT_ROOM_CODE).replace(/[^a-zA-Z0-9_-]/g, '') || DEFAULT_ROOM_CODE;
+      try {
+        localStorage.setItem('hs_fb_url', nextUrl);
+        localStorage.setItem('hs_fb_room', nextRoom);
+      } catch (_) {}
+      fbStartSync();
+    }
+    const clean = draftSteps.map((s, i) => ({
+      code: String(s.code || (i + 1)).trim(),
+      name: String(s.name || '').trim() || '단계',
+      min: Math.max(1, Math.min(180, parseInt(s.min, 10) || 10))
+    }));
+    lsSet('hs_steps_' + courseKey, JSON.stringify(clean));
+    el('editOverlay').hidden = true;
+    render();
+  });
+
+  // Keep-awake management: native Wake Lock + tiny muted looping MP4 (NoSleep fallback for iOS WKWebView)
+  const NOSLEEP_MP4 = 'data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAMUbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAA+gAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAj90cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAA+gAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAABAAAAAQAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAPoAAAAAAABAAAAAAG3bWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABAAAAAQABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABYm1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAASJzdGJsAAAAvnN0c2QAAAAAAAAAAQAAAK5hdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAABAAEABIAAAASAAAAAAAAAABFExhdmM2My4xLjEwMiBsaWJ4MjY0AAAAAAAAAAAAAAAAGP//AAAANGF2Y0MBZAAK/+EAF2dkAAqs2V7ARAAAAwAEAAADAAg8SJZYAQAGaOvjyyLA/fj4AAAAABBwYXNwAAAAAQAAAAEAAAAUYnRydAAAAAAAABW4AAAAAAAAABhzdHRzAAAAAAAAAAEAAAABAABAAAAAABxzdHNjAAAAAAAAAAEAAAABAAAAAQAAAAEAAAAUc3RzegAAAAAAAAK3AAAAAQAAABRzdGNvAAAAAAAAAAEAAANEAAAAYXVkdGEAAABZbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAbWRpcmFwcGwAAAAAAAAAAAAAAAAsaWxzdAAAACSpdG9vAAAAHGRhdGEAAAABAAAAAExhdmY2My4xLjEwMgAAAAhmcmVlAAACv21kYXQAAAKfBgX//5vcRem95tlIt5Ys2CDZI+7veDI2NCAtIGNvcmUgMTY1IC0gSC4yNjQvTVBFRy00IEFWQyBjb2RlYyAtIENvcHlsZWZ0IDIwMDMtMjAyNSAtIGh0dHA6Ly93d3cudmlkZW9sYW4ub3JnL3gyNjQuaHRtbCAtIG9wdGlvbnM6IGNhYmFjPTEgcmVmPTMgZGVibG9jaz0xOjA6MCBhbmFseXNlPTB4MzoweDExMyBtZT1oZXggc3VibWU9NyBwc3k9MSBwc3lfcmQ9MS4wMDowLjAwIG1peGVkX3JlZj0xIG1lX3JhbmdlPTE2IGNocm9tYV9tZT0xIHRyZWxsaXM9MSA4eDhkY3Q9MSBjcW09MCBkZWFkem9uZT0yMSwxMSBmYXN0X3Bza2lwPTEgY2hyb21hX3FwX29mZnNldD0tMiB0aHJlYWRzPTEgbG9va2FoZWFkX3RocmVhZHM9MSBzbGljZWRfdGhyZWFkcz0wIG5yPTAgZGVjaW1hdGU9MSBpbnRlcmxhY2VkPTAgYmZyYW1lcz0zIGJfcHlyYW1pZD0yIGJfYWRhcHQ9MSBiX2JpYXM9MCBkaXJlY3Q9MSB3ZWlnaHRiPTEgb3Blbl9nb3A9MCB3ZWlnaHRwPTIga2V5aW50PTI1MCBrZXlpbnRfbWluPTEgc2NlbmVjdXQ9NDAgaW50cmFfcmVmcmVzaD0wIHJjX2xvb2thaGVhZD00MCByYz1jcmYgbWJ0cmVlPTEgY3JmPTIzLjAgcWNvbXA9MC42MCBxcG1pbj0wIHFwbWF4PTY5IHFwc3RlcD00IGlwX3JhdGlvPTEuNDAgYXE9MToxLjAwAIAAAAAQZYiEABX//vfJ78Cm69vfgQ==';
+  let wakeLock = null;
+  let noSleepVideo = null;
+  let videoActive = false;
+
+  function ensureNoSleepVideo() {
+    if (noSleepVideo) return noSleepVideo;
+    const v = document.createElement('video');
+    v.className = 'nosleep-video';
+    v.setAttribute('playsinline', '');
+    v.setAttribute('webkit-playsinline', '');
+    v.setAttribute('muted', '');
+    v.setAttribute('loop', '');
+    v.muted = true;
+    v.loop = true;
+    v.playsInline = true;
+    v.src = NOSLEEP_MP4;
+    v.addEventListener('play', () => { videoActive = true; updateWakeChip(); });
+    v.addEventListener('pause', () => { videoActive = false; updateWakeChip(); });
+    v.addEventListener('error', () => { videoActive = false; updateWakeChip(); });
+    document.body.appendChild(v);
+    noSleepVideo = v;
+    return v;
+  }
+
+  function updateWakeChip(forceOff) {
+    const chip = el('wakeChip');
+    if (!chip) return;
+    const { start, pausedAt } = getTimerState();
+    const shouldRun = Boolean(start && !pausedAt);
+    if (!shouldRun && !forceOff) {
+      chip.dataset.state = 'idle';
+      chip.textContent = '켜짐 대기';
+      return;
+    }
+    const hasWL = Boolean(wakeLock);
+    const hasVid = Boolean(videoActive);
+    if (hasWL && hasVid) {
+      chip.dataset.state = 'both';
+      chip.textContent = 'WL+영상 ON';
+    } else if (hasWL) {
+      chip.dataset.state = 'wl';
+      chip.textContent = 'WL 켜짐';
+    } else if (hasVid) {
+      chip.dataset.state = 'video';
+      chip.textContent = '영상 유지 ON';
+    } else {
+      chip.dataset.state = 'off';
+      chip.textContent = '유지 OFF·탭';
+    }
+  }
+
+  function syncWakeLock(active, manualTry) {
+    const shouldKeep = Boolean(active || manualTry);
+    if (!shouldKeep) {
+      if (wakeLock) {
+        wakeLock.release().catch(() => {});
+        wakeLock = null;
+      }
+      if (noSleepVideo && !noSleepVideo.paused) {
+        try { noSleepVideo.pause(); } catch (_) {}
+      }
+      videoActive = false;
+      updateWakeChip();
+      return;
+    }
+
+    // 1) Native Screen Wake Lock (called synchronously in click gesture)
+    if ('wakeLock' in navigator && navigator.wakeLock && document.visibilityState === 'visible') {
+      if (!wakeLock) {
+        navigator.wakeLock.request('screen').then(lock => {
+          wakeLock = lock;
+          wakeLock.addEventListener('release', () => {
+            wakeLock = null;
+            updateWakeChip();
+          });
+          updateWakeChip();
+        }).catch(() => {
+          wakeLock = null;
+          updateWakeChip();
+        });
+      }
+    }
+
+    // 2) Tiny silent looping video fallback (NoSleep trick for iOS WKWebView)
+    try {
+      const v = ensureNoSleepVideo();
+      const p = v.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => { videoActive = true; updateWakeChip(); })
+         .catch(() => { videoActive = false; updateWakeChip(true); });
+      }
+    } catch (_) {
+      videoActive = false;
+    }
+    updateWakeChip();
+  }
+  document.addEventListener('visibilitychange', () => {
+    const { start, pausedAt } = getTimerState();
+    syncWakeLock(Boolean(start && !pausedAt));
+    if (document.visibilityState === 'visible' && getFbUrl()) {
+      fetch(fbEndpoint()).then(r => r.json()).then(applyRemoteData).catch(() => {});
+    }
+  });
+
+  // Lightweight 1-second clock tick (updates ONLY time text nodes, zero DOM rebuild)
+  let tickTimer = null;
+  function updateClockOnly() {
+    const now = Date.now();
+    const { start, pausedAt } = getTimerState();
+    if (!start) return;
+    const courseKey = getCourseKey();
+    const steps = getSteps(courseKey);
+    const totalMin = getTargetMin();
+    const totalMs = totalMin * 60000;
+    const elapsed = getElapsedMs(now);
+
+    el('elapsedText').textContent = formatClock(elapsed);
+    const pct = totalMs > 0 ? Math.min(100, (elapsed / totalMs) * 100) : 0;
+    el('overallBar').style.width = pct.toFixed(1) + '%';
+
+    if (!pausedAt) {
+      const remainMs = totalMs - elapsed;
+      if (remainMs >= 0) {
+        const estEnd = formatHHMM(now + remainMs);
+        el('timerMeta').textContent = '목표 ' + totalMin + '분 · 예상 종료 ' + estEnd;
+      } else {
+        el('timerMeta').textContent = '목표 초과 +' + formatClock(-remainMs);
+      }
+    }
+  }
+  function syncTickLoop(active) {
+    if (active && !tickTimer) {
+      tickTimer = setInterval(updateClockOnly, 1000);
+    } else if (!active && tickTimer) {
+      clearInterval(tickTimer);
+      tickTimer = null;
+    }
+  }
+
+  // Live updates from other user / tabs
+  window.addEventListener('storage', render);
+  render();
+  (function initLoops() {
+    const origRender = render;
+    window.__syncPower = function () {
+      const { start, pausedAt } = getTimerState();
+      const active = Boolean(start && !pausedAt);
+      syncTickLoop(active);
+      syncWakeLock(active);
+    };
+    window.__syncPower();
+    // Only sync tick loop automatically; Wake Lock is triggered directly in click handlers & visibilitychange
+    document.addEventListener('click', () => setTimeout(() => {
+      const { start, pausedAt } = getTimerState();
+      syncTickLoop(Boolean(start && !pausedAt));
+      updateWakeChip();
+    }, 0));
+    window.addEventListener('storage', () => window.__syncPower());
+    fbStartSync();
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  })();
+})();
+</script>
+</body>
+</html>
