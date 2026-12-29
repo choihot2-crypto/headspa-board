@@ -592,20 +592,41 @@
     transition: none;
   }
   body.is-running .timer-digits { font-size: 24px; }
-  body.is-running .timer-head { align-items: center; }
+  body.is-running .timer-head { align-items: center; min-width: 0; flex: 1 1 auto; }
   body.is-running .state-pill { display: none; }
-  body.is-running .timer-meta { margin-top: 2px; font-size: 11px; white-space: nowrap; }
+  body.is-running .timer-meta { margin-top: 2px; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   body.is-running .bar-track { height: 4px; }
   body.is-running .sync-line { display: none; }
   body.is-running .timer-adjust[data-auto-hide="1"] { display: none; }
-  body.is-running .timer-actions { grid-template-columns: auto auto; justify-content: end; }
-  body.is-running .btn-hero { min-height: 38px; padding: 0 12px; font-size: 13px; }
-  body.is-running .btn-hero-sub { min-height: 38px; padding: 0 10px; font-size: 12px; }
+  body.is-running .timer-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+  body.is-running .btn-hero { min-height: 36px; padding: 0 11px; font-size: 12px; white-space: nowrap; }
+  body.is-running .btn-hero-sub { min-height: 36px; padding: 0 9px; font-size: 12px; white-space: nowrap; }
   body.is-running .timer-top-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    width: 100%;
+    min-width: 0;
+  }
+  .timer-status-strip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: -2px;
+  }
+  .timer-status-strip .wake-chip {
+    margin-left: 0;
+  }
+  .timer-status-strip .sync-badge {
+    margin-left: 0;
+  }
+  body.is-running .timer-status-strip {
+    margin-top: -4px;
+  }
+  body.is-running .timer-card {
+    overflow: hidden;
   }
   .timer-top-row { display: contents; }
   .timer-tap-expand {
@@ -945,7 +966,6 @@
               <div class="timer-digits" id="elapsedText">00:00</div>
               <div class="timer-meta" id="timerMeta">목표 60분 · 시작 전</div>
             </button>
-            <button type="button" class="wake-chip" id="wakeChip" data-state="idle" aria-live="polite" title="탭해서 화면 켜짐 유지 다시 시도">켜짐 대기</button><span class="sync-badge" id="syncBadge" aria-live="polite"></span>
             <span class="state-pill">
               <span class="state-dot" id="stateDot"></span>
               <span id="stateLabel">대기</span>
@@ -962,6 +982,11 @@
               <span>초기화</span>
             </button>
           </div>
+        </div>
+
+        <div class="timer-status-strip">
+          <button type="button" class="wake-chip" id="wakeChip" data-state="idle" aria-live="polite" title="탭해서 화면 켜짐 유지 다시 시도">켜짐 대기</button>
+          <span class="sync-badge" id="syncBadge" aria-live="polite"></span>
         </div>
 
         <div class="bar-track" aria-hidden="true">
