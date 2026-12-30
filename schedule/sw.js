@@ -1,4 +1,4 @@
-const CACHE = 'modeline-schedule-pwa-v1';
+const CACHE = 'modeline-schedule-pwa-v2';
 const ASSETS = [
   './',
   './index.html',
